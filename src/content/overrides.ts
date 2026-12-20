@@ -7,6 +7,8 @@ import { analyze, renderOverrides, type Analysis } from "./theme-colors";
 // <head>, and doesn't show up in document.styleSheets or trigger observers
 const sheet = new CSSStyleSheet();
 
+const FALLBACK_SELECTOR = ":where(body)";
+
 let appliedCss = "";
 let analyzed: { signature: string; analysis: Analysis } | null = null;
 
@@ -14,7 +16,7 @@ export function applyOverrides(colors: ThemeColors): void {
   // Text X never colors falls back to the browser's default; `:where` keeps
   // this weaker than any rule of the page
   const css = [
-    `:where(body) { color: ${colors.text}; }`,
+    `${FALLBACK_SELECTOR} { color: ${colors.text}; }`,
     renderOverrides(analyzePage(), colors),
   ].join("\n");
   if (css !== appliedCss) {
@@ -29,6 +31,18 @@ export function applyOverrides(colors: ThemeColors): void {
 export function clearOverrides(): void {
   const index = document.adoptedStyleSheets.indexOf(sheet);
   if (index >= 0) document.adoptedStyleSheets.splice(index, 1);
+}
+
+/**
+ * Turns off sheets of a version that doesn't know it has been replaced. It would put
+ * back a removed one, but leaves one that is merely disabled alone.
+ */
+export function disableLeftovers(): void {
+  for (const other of document.adoptedStyleSheets) {
+    const [first] = other.cssRules;
+    if (first instanceof CSSStyleRule && first.selectorText === FALLBACK_SELECTOR)
+      other.disabled = true;
+  }
 }
 
 function analyzePage(): Analysis {

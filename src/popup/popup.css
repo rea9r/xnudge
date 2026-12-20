@@ -5,214 +5,303 @@
 
 body {
   width: 320px;
-  font-family:
-    system-ui,
+  font:
+    13px/1.4 system-ui,
     -apple-system,
     "Segoe UI",
     sans-serif;
-  background: #16181c;
-  color: #e7e9ea;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
 }
 
 .popup {
-  padding: 16px;
-}
-
-.header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 16px;
-}
-
-.title {
-  font-size: 16px;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-}
-
-.switch {
-  position: relative;
-  display: inline-flex;
-  cursor: pointer;
-}
-
-.switch input {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.switch-track {
-  width: 38px;
-  height: 22px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.16);
-  position: relative;
-  transition: background-color 0.15s ease;
-}
-
-.switch-thumb {
-  position: absolute;
-  top: 2px;
-  left: 2px;
-  width: 18px;
-  height: 18px;
-  border-radius: 50%;
-  background: #fff;
-  transition: transform 0.15s ease;
-}
-
-.switch input:checked + .switch-track {
-  background: #1d9bf0;
-}
-
-.switch input:checked + .switch-track .switch-thumb {
-  transform: translateX(16px);
-}
-
-.switch input:focus-visible + .switch-track {
-  outline: 2px solid #1d9bf0;
-  outline-offset: 2px;
-}
-
-.presets {
-  list-style: none;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 0;
-  transition: opacity 0.15s ease;
-}
-
-.presets[data-disabled="true"] {
-  opacity: 0.45;
-  pointer-events: none;
-}
-
-.preset {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 10px 12px;
-  border: 1.5px solid transparent;
-  border-radius: 10px;
-  background: rgba(255, 255, 255, 0.03);
-  color: inherit;
-  font: inherit;
-  cursor: pointer;
-  text-align: left;
+  background: var(--background);
+  color: var(--text);
   transition:
-    border-color 0.15s ease,
-    background-color 0.15s ease;
+    background-color 0.2s ease,
+    color 0.2s ease;
 }
 
-.preset:hover {
-  background: rgba(255, 255, 255, 0.07);
+/* Both sections are a heading row over a row of controls, at the same heights.
+   One that is off can be down to its heading row */
+section {
+  padding: 12px 16px 16px;
 }
 
-.preset:focus-visible {
-  outline: 2px solid #1d9bf0;
-  outline-offset: 2px;
+section + section {
+  border-top: 1px solid var(--border);
 }
 
-.preset[data-selected="true"] {
-  border-color: #1d9bf0;
-  background: rgba(29, 155, 240, 0.12);
-}
-
-.swatches {
-  display: inline-flex;
-  gap: 4px;
-  flex-shrink: 0;
-}
-
-.swatch {
-  width: 18px;
-  height: 18px;
-  border-radius: 5px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-}
-
-.preset-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.preset-label {
+.heading {
   font-size: 13px;
   font-weight: 600;
 }
 
-.preset-description {
-  font-size: 11px;
-  color: #8b98a5;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.preset-check {
-  flex-shrink: 0;
-  width: 14px;
-  text-align: center;
-  color: #1d9bf0;
-  font-size: 13px;
-  font-weight: 700;
-}
-
-.editor {
-  margin-top: 12px;
+.heading-row {
   display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.02);
-}
-
-.editor-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  font-size: 12px;
-}
-
-.editor-label {
-  flex: 1;
-  min-width: 0;
-}
-
-.editor-controls {
-  display: inline-flex;
   align-items: center;
   gap: 8px;
+  height: 26px;
+  margin-bottom: 10px;
 }
 
-.editor-row input[type="color"] {
-  width: 28px;
-  height: 22px;
-  padding: 0;
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  border-radius: 5px;
-  background: transparent;
+.heading-row:last-child {
+  margin-bottom: -4px;
+}
+
+/* What a section is set to, or is for */
+.note {
+  flex: 1;
+  color: var(--textMuted);
+}
+
+/* Auto-scroll */
+
+.player {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 36px;
+}
+
+.play,
+.open {
+  flex: none;
+  height: 36px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--buttonBg);
+  color: var(--buttonText);
   cursor: pointer;
 }
 
-.editor-hex {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 11px;
-  color: #8b98a5;
-  min-width: 64px;
+.play {
+  display: grid;
+  place-items: center;
+  width: 36px;
+  padding: 0;
+}
+
+.play svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.play svg[data-filled="true"] {
+  fill: currentColor;
+}
+
+.open {
+  padding: 0 16px;
+  font-weight: 600;
+}
+
+.slider {
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  appearance: none;
+  background: none;
+  cursor: pointer;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  /* The filled part ends at the center of the 16px thumb */
+  background: linear-gradient(
+    to right,
+    var(--link) calc(8px + (100% - 16px) * var(--fill)),
+    color-mix(in srgb, var(--text) 20%, transparent) 0
+  );
+}
+
+.slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  margin-top: -6px;
+  border: 0;
+  border-radius: 50%;
+  background: var(--link);
+}
+
+.pace {
+  min-width: 28px;
+  color: var(--textMuted);
+  font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+.modes {
+  display: flex;
+  margin-left: auto;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  font-size: 12px;
+}
+
+.modes label {
+  padding: 0 7px;
+  line-height: 24px;
+  border-radius: 7px;
+  color: var(--textMuted);
+  text-align: center;
+  cursor: pointer;
+}
+
+.modes label:has(:checked) {
+  background: color-mix(in srgb, var(--text) 12%, transparent);
+  color: var(--text);
+}
+
+.modes label:has(:focus-visible),
+.themes label:has(:focus-visible) {
+  outline: 2px solid var(--link);
+  outline-offset: 2px;
+}
+
+.modes input,
+.themes input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Theme */
+
+.switch {
+  appearance: none;
+  position: relative;
+  width: 34px;
+  height: 20px;
+  border-radius: 10px;
+  background: var(--border);
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #ffffff;
+  transition: translate 0.15s ease;
+}
+
+.switch:checked {
+  background: var(--link);
+}
+
+.switch:checked::after {
+  translate: 14px;
+}
+
+.themes {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+}
+
+.themes[data-off="true"]:not(:hover, :focus-within) {
+  opacity: 0.5;
+}
+
+.themes label {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 36px;
+  border-radius: 8px;
+  background: var(--tile);
+  color: var(--tileText);
+  box-shadow: 0 0 0 1px var(--border);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* The theme's accent, as a line under the sample text */
+.themes label::after {
+  content: "";
+  position: absolute;
+  bottom: 5px;
+  width: 14px;
+  height: 2px;
+  border-radius: 1px;
+  background: var(--tileLink);
+}
+
+.themes label:has(:checked) {
+  box-shadow: 0 0 0 2px var(--link);
+}
+
+.themes span,
+.themes svg {
+  margin-bottom: 4px;
+}
+
+.themes svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.editor {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px 16px;
+  margin-top: 16px;
+}
+
+.editor label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+
+.editor input {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: none;
+  overflow: hidden;
+  cursor: pointer;
+}
+
+.editor input::-webkit-color-swatch-wrapper {
+  padding: 0;
+}
+
+.editor input::-webkit-color-swatch {
+  border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition: none !important;
+  }
 }

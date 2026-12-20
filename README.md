@@ -6,7 +6,7 @@ Chrome extension to nudge X (Twitter) into a more comfortable look.
 
 [Install from the Chrome Web Store](https://chromewebstore.google.com/detail/xnudge/hjbnpdlgmndnlpnobpdpkaalblehbemg)
 
-![xnudge popup with theme presets](store-assets/screenshots/screenshot-options.png)
+![xnudge popup with auto-scroll and theme presets](store-assets/screenshots/screenshot-options.png)
 
 ## What it does
 
@@ -14,6 +14,17 @@ Chrome extension to nudge X (Twitter) into a more comfortable look.
 - **Presets** — built-in palettes selectable from the popup, so you don't re-pick colors every time.
 - **Custom palette** — pick your own colors when none of the presets fit.
 - **Resilient to UI changes** — keeps working when X tweaks its layout, instead of breaking on every release.
+- **Auto-scroll** — moves the timeline along at your reading pace while your hands are busy elsewhere.
+
+### Auto-scroll
+
+Auto-scroll is off at first, and nothing of it shows on X. Turn it on in the popup, then press play there or on the small button that appears at the bottom of the page. **Continuous** keeps scrolling at a steady speed. **Post by post** stops at each post, longer for long posts and for images and videos.
+
+Click the button again to pause, and point at it to change the speed. Turning auto-scroll off in the popup stops it and takes the button away. The button finds a place clear of whatever X keeps fixed on the screen.
+
+**Continuous** keeps going while you move the mouse, and waits only a second after you scroll, click, or type. **Post by post** waits while you do any of these, and continues 3 seconds after you stop. Both also wait while you write, have a dialog open, or play a video with sound. Opening a post or another page pauses auto-scroll; it continues when you come back. Chrome may stop drawing a window that is fully covered, so keep part of X visible.
+
+X's [automation rules](https://help.x.com/en/rules-and-policies/x-automation) restrict scripting the site, so use auto-scroll at your own discretion.
 
 ## How it works
 
@@ -24,6 +35,8 @@ xnudge doesn't keep a list of X's class names, variable names, or color values. 
 3. **Overrides those definitions** in a single stylesheet, so every element using them follows.
 
 The code is in `src/content/sources.ts` (reading the page), `src/content/theme-colors.ts` (step 1), and `src/lib/theme/recolor.ts` (step 2).
+
+Auto-scroll finds posts by their `article` elements and the visible area by whatever sticks to the top of the page, so it doesn't depend on class names either. The code is in `src/content/scroll/`.
 
 ## Development
 

@@ -1,4 +1,5 @@
 import { defineManifest } from "@crxjs/vite-plugin";
+import { X_PAGES } from "./src/lib/x-pages";
 import pkg from "./package.json" with { type: "json" };
 
 export default defineManifest({
@@ -13,8 +14,9 @@ export default defineManifest({
     48: "icons/icon-48.png",
     128: "icons/icon-128.png",
   },
-  permissions: ["storage"],
-  host_permissions: ["*://*.x.com/*", "*://*.twitter.com/*"],
+  permissions: ["storage", "scripting"],
+  background: { service_worker: "src/background/main.ts", type: "module" },
+  host_permissions: X_PAGES,
   action: {
     default_popup: "src/popup/index.html",
     default_title: "xnudge",
@@ -26,7 +28,7 @@ export default defineManifest({
   },
   content_scripts: [
     {
-      matches: ["*://*.x.com/*", "*://*.twitter.com/*"],
+      matches: X_PAGES,
       js: ["src/content/main.ts"],
       run_at: "document_start",
     },
