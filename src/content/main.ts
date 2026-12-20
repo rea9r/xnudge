@@ -1,14 +1,29 @@
-import { getState, onStateChanged, type State } from "../lib/storage";
+import { connectState, type State } from "../lib/storage";
 import { resolveTheme } from "../lib/theme/resolve";
-import { applyOverrides, clearOverrides } from "./overrides";
+import { applyOverrides, clearOverrides, disableLeftovers } from "./overrides";
+import { createAutoScroll } from "./scroll";
 
 const MUTATION_DEBOUNCE_MS = 100;
+const TAKEOVER_EVENT = "xnudge:takeover";
+const ALIVE_CHECK_MS = 1000;
+
+// After an update, the previous version's script is still running in open tabs
+document.dispatchEvent(new Event(TAKEOVER_EVENT));
+disableLeftovers();
+const retirement = new AbortController();
+const { signal } = retirement;
+document.addEventListener(TAKEOVER_EVENT, () => retirement.abort(), { signal });
+
+// Turning the extension off or removing it leaves this script running without its settings
+const aliveTimer = window.setInterval(() => {
+  if (!chrome.runtime?.id) retirement.abort();
+}, ALIVE_CHECK_MS);
 
 let currentState: State | null = null;
 let mutationTimer: number | null = null;
 
 function apply(): void {
-  if (!currentState) return;
+  if (!currentState || signal.aborted) return;
   const theme = currentState.enabled
     ? resolveTheme(currentState.presetId, currentState.customColors)
     : undefined;
@@ -21,22 +36,29 @@ function update(state: State): void {
   apply();
 }
 
-void getState().then(update);
-onStateChanged(update);
+let updateAutoScroll: ((state: State) => void) | undefined;
+const { edit, flush } = connectState((state) => {
+  update(state);
+  updateAutoScroll ??= createAutoScroll(state, (scroll) => edit({ scroll }), signal);
+  updateAutoScroll(state);
+});
+window.addEventListener("pagehide", flush, { signal });
 
-new MutationObserver(() => {
+const pageObserver = new MutationObserver(() => {
   if (mutationTimer !== null) return;
   mutationTimer = window.setTimeout(() => {
     mutationTimer = null;
     apply();
   }, MUTATION_DEBOUNCE_MS);
-}).observe(document, {
+});
+pageObserver.observe(document, {
   subtree: true,
   childList: true,
 });
 
 // X switches its theme by changing attributes on the root element
-new MutationObserver(apply).observe(document.documentElement, {
+const themeObserver = new MutationObserver(apply);
+themeObserver.observe(document.documentElement, {
   attributes: true,
 });
 
@@ -47,5 +69,12 @@ document.addEventListener(
   (event) => {
     if (event.target instanceof HTMLLinkElement) apply();
   },
-  true,
+  { capture: true, signal },
 );
+
+signal.addEventListener("abort", () => {
+  window.clearInterval(aliveTimer);
+  pageObserver.disconnect();
+  themeObserver.disconnect();
+  clearOverrides();
+});

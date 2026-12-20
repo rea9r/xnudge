@@ -1,146 +1,35 @@
-import { useEffect, useRef, useState } from "react";
-import {
-  DEFAULT_STATE,
-  getState,
-  onStateChanged,
-  setState,
-} from "../lib/storage";
-import { presets } from "../lib/theme/presets";
-import { CUSTOM_PRESET_ID } from "../lib/theme/resolve";
-import type { ThemeColors } from "../lib/theme/types";
-import { PresetCard } from "./PresetCard";
-
-const SAVE_DEBOUNCE_MS = 150;
-
-const COLOR_FIELDS: ReadonlyArray<{ key: keyof ThemeColors; label: string }> = [
-  { key: "background", label: "Background" },
-  { key: "modal", label: "Modal" },
-  { key: "border", label: "Border" },
-  { key: "text", label: "Text" },
-  { key: "textMuted", label: "Muted text" },
-  { key: "link", label: "Link" },
-  { key: "buttonBg", label: "Button" },
-  { key: "buttonText", label: "Button text" },
-];
+import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { connectState, DEFAULT_STATE, type State, type StateConnection } from "../lib/storage";
+import { resolveUiColors } from "../lib/theme/resolve";
+import { ScrollSection } from "./ScrollSection";
+import { ThemeSection } from "./ThemeSection";
 
 export function App() {
-  const [enabled, setEnabled] = useState<boolean>(DEFAULT_STATE.enabled);
-  const [presetId, setPresetId] = useState<string>(DEFAULT_STATE.presetId);
-  const [customColors, setCustomColors] = useState<ThemeColors>(
-    DEFAULT_STATE.customColors,
-  );
-  const saveTimer = useRef<number | null>(null);
+  const [state, setState] = useState<State>(DEFAULT_STATE);
+  const connection = useRef<StateConnection>();
 
   useEffect(() => {
-    void getState().then((s) => {
-      setEnabled(s.enabled);
-      setPresetId(s.presetId);
-      setCustomColors(s.customColors);
-    });
-    return onStateChanged((s) => {
-      setEnabled(s.enabled);
-      setPresetId(s.presetId);
-      setCustomColors(s.customColors);
-    });
-  }, []);
-
-  useEffect(() => {
+    const opened = connectState(setState);
+    connection.current = opened;
+    window.addEventListener("pagehide", opened.flush);
     return () => {
-      if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
+      window.removeEventListener("pagehide", opened.flush);
+      opened.close();
     };
   }, []);
 
-  const toggle = (): void => {
-    const next = !enabled;
-    setEnabled(next);
-    void setState({ enabled: next });
-  };
+  const update = (patch: Partial<State>): void => connection.current?.edit(patch);
 
-  const selectPreset = (id: string): void => {
-    if (id === presetId) return;
-    setPresetId(id);
-    void setState({ presetId: id });
-  };
-
-  const updateColor = (key: keyof ThemeColors, value: string): void => {
-    const next = { ...customColors, [key]: value.toUpperCase() };
-    setCustomColors(next);
-    if (saveTimer.current !== null) window.clearTimeout(saveTimer.current);
-    saveTimer.current = window.setTimeout(() => {
-      saveTimer.current = null;
-      void setState({ customColors: next });
-    }, SAVE_DEBOUNCE_MS);
-  };
-
-  const customSelected = presetId === CUSTOM_PRESET_ID;
+  // The popup wears the selected theme, which doubles as its preview
+  const colors = resolveUiColors(state.enabled, state.presetId, state.customColors);
+  const style = Object.fromEntries(
+    Object.entries(colors).map(([name, value]) => [`--${name}`, value]),
+  ) as CSSProperties;
 
   return (
-    <main className="popup">
-      <header className="header">
-        <h1 className="title">xnudge</h1>
-        <label className="switch">
-          <input
-            type="checkbox"
-            checked={enabled}
-            onChange={toggle}
-            aria-label={enabled ? "Turn theme off" : "Turn theme on"}
-          />
-          <span className="switch-track" aria-hidden="true">
-            <span className="switch-thumb" />
-          </span>
-        </label>
-      </header>
-
-      <ul
-        className="presets"
-        role="radiogroup"
-        aria-label="Theme preset"
-        data-disabled={!enabled}
-      >
-        {presets.map((preset) => (
-          <li key={preset.id}>
-            <PresetCard
-              selected={preset.id === presetId}
-              onSelect={() => selectPreset(preset.id)}
-              background={preset.colors.background}
-              text={preset.colors.text}
-              link={preset.colors.link}
-              label={preset.label}
-              description={preset.description}
-            />
-          </li>
-        ))}
-        <li>
-          <PresetCard
-            selected={customSelected}
-            onSelect={() => selectPreset(CUSTOM_PRESET_ID)}
-            background={customColors.background}
-            text={customColors.text}
-            link={customColors.link}
-            label="Custom"
-            description="Pick your own colors below."
-          />
-        </li>
-      </ul>
-
-      {customSelected && (
-        <section className="editor" aria-label="Custom colors">
-          {COLOR_FIELDS.map(({ key, label }) => (
-            <label key={key} className="editor-row">
-              <span className="editor-label">{label}</span>
-              <span className="editor-controls">
-                <input
-                  type="color"
-                  value={customColors[key]}
-                  onChange={(e) => updateColor(key, e.target.value)}
-                  aria-label={label}
-                />
-                <span className="editor-hex">{customColors[key]}</span>
-              </span>
-            </label>
-          ))}
-        </section>
-      )}
+    <main className="popup" style={style}>
+      <ThemeSection state={state} onChange={update} />
+      <ScrollSection settings={state.scroll} onChange={(scroll) => update({ scroll })} />
     </main>
   );
 }
