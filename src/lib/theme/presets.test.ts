@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { getPresetById, presets } from "./presets";
-import { themeToCss } from "./render";
 
 describe("presets", () => {
   it("includes the default preset", () => {
@@ -16,9 +15,9 @@ describe("presets", () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it("renders each preset without throwing", () => {
-    for (const preset of presets) {
-      expect(() => themeToCss(preset)).not.toThrow();
+  it("uses valid hex colors in every preset", () => {
+    for (const color of presets.flatMap((p) => Object.values(p.colors))) {
+      expect(color).toMatch(/^#[0-9A-F]{6}$/);
     }
   });
 });
