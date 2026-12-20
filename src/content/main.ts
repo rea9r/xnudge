@@ -1,65 +1,51 @@
 import { getState, onStateChanged, type State } from "../lib/storage";
 import { resolveTheme } from "../lib/theme/resolve";
-import { applyDynamicOverrides, applyTheme, clearTheme } from "./apply";
-import { detectAtomicOverrides } from "./detect";
+import { applyOverrides, clearOverrides } from "./overrides";
 
-const ACTIVE_ATTR = "data-xnudge-active";
-const PREFIX = `html[${ACTIVE_ATTR}="1"]`;
 const MUTATION_DEBOUNCE_MS = 100;
 
 let currentState: State | null = null;
-let scheduled = false;
 let mutationTimer: number | null = null;
 
-function applyAll(state: State): void {
-  const root = document.documentElement;
-
-  if (!state.enabled) {
-    root.removeAttribute(ACTIVE_ATTR);
-    clearTheme();
-    return;
-  }
-
-  const theme = resolveTheme(state.presetId, state.customColors);
-  if (!theme) {
-    root.removeAttribute(ACTIVE_ATTR);
-    clearTheme();
-    return;
-  }
-
-  root.setAttribute(ACTIVE_ATTR, "1");
-  applyTheme(theme, PREFIX);
-  applyDynamicOverrides(detectAtomicOverrides(PREFIX, theme.colors));
+function apply(): void {
+  if (!currentState) return;
+  const theme = currentState.enabled
+    ? resolveTheme(currentState.presetId, currentState.customColors)
+    : undefined;
+  if (theme) applyOverrides(theme.colors);
+  else clearOverrides();
 }
 
-function schedule(): void {
-  if (scheduled) return;
-  scheduled = true;
-  requestAnimationFrame(() => {
-    scheduled = false;
-    if (currentState) applyAll(currentState);
-  });
+function update(state: State): void {
+  currentState = state;
+  apply();
 }
 
-void (async () => {
-  currentState = await getState();
-  schedule();
-})();
+void getState().then(update);
+onStateChanged(update);
 
-onStateChanged((next) => {
-  currentState = next;
-  schedule();
-});
-
-const observer = new MutationObserver(() => {
+new MutationObserver(() => {
   if (mutationTimer !== null) return;
   mutationTimer = window.setTimeout(() => {
     mutationTimer = null;
-    schedule();
+    apply();
   }, MUTATION_DEBOUNCE_MS);
-});
-
-observer.observe(document.documentElement, {
+}).observe(document, {
   subtree: true,
   childList: true,
 });
+
+// X switches its theme by changing attributes on the root element
+new MutationObserver(apply).observe(document.documentElement, {
+  attributes: true,
+});
+
+// Stylesheets finish loading without a DOM mutation. Applying right away
+// avoids painting a frame in X's own colors
+document.addEventListener(
+  "load",
+  (event) => {
+    if (event.target instanceof HTMLLinkElement) apply();
+  },
+  true,
+);

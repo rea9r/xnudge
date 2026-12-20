@@ -15,6 +15,16 @@ Chrome extension to nudge X (Twitter) into a more comfortable look.
 - **Custom palette** — pick your own colors when none of the presets fit.
 - **Resilient to UI changes** — keeps working when X tweaks its layout, instead of breaking on every release.
 
+## How it works
+
+xnudge doesn't keep a list of X's class names, variable names, or color values. On each page it:
+
+1. **Finds where X defines its theme colors.** If the page's stylesheets switch values between dark and light, those are the theme colors, and anything that stays the same in both (such as text over photos) is left alone. If they don't, the colors written directly into classes and inline styles are used instead.
+2. **Translates each color.** Neutral colors are placed by where they sit between X's background and its text, then read off the same position in the palette. Tints of X's brand color become tints of the link color. Other hues keep their meaning and stay as they are.
+3. **Overrides those definitions** in a single stylesheet, so every element using them follows.
+
+The code is in `src/content/sources.ts` (reading the page), `src/content/theme-colors.ts` (step 1), and `src/lib/theme/recolor.ts` (step 2).
+
 ## Development
 
 ```bash
